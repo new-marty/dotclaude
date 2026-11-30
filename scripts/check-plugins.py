@@ -64,7 +64,9 @@ def upstream_version(market, plugin):
     src = market["source"]
     if src["source"] == "settings":
         entry = next(p for p in src["plugins"] if p["name"] == plugin)
-        repo, path = entry["source"]["repo"], ""
+        s = entry["source"]
+        repo = s.get("repo") or s["url"].removeprefix("https://github.com/").removesuffix(".git")
+        path = s.get("path", "")
     else:
         repo = src["repo"]
         catalog = fetch_json(repo, src.get("path", ".claude-plugin/marketplace.json"))
