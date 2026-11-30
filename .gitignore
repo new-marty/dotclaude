@@ -22,6 +22,7 @@
 # Turns on i-have-adhd's always-on mode on every machine (the plugin's SessionStart hook reads it).
 !.i-have-adhd-always
 !statusline.sh
+!agy-statusline.sh
 
 !skills/
 !scripts/
