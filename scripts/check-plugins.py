@@ -100,9 +100,10 @@ def installed_version(plugin_id):
 def same(installed, upstream):
     if installed == upstream:
         return True
-    # A plugin with no version is recorded by commit; compare as prefixes.
-    return len(installed) >= 7 and len(upstream) >= 7 and (
-        upstream.startswith(installed) or installed.startswith(upstream))
+    # A plugin with no version is recorded by commit (git-subdir uses "<commit12>-<treehash8>"); compare as prefixes.
+    inst = installed.split("-", 1)[0]
+    return len(inst) >= 7 and len(upstream) >= 7 and (
+        upstream.startswith(inst) or inst.startswith(upstream))
 
 
 def main():
