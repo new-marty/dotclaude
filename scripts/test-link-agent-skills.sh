@@ -9,6 +9,8 @@ skill() { mkdir -p "$1"; printf -- '---\nname: %s\ndescription: d\n---\nbody\n' 
 skill "$C/skills/own" own
 skill "$T/server/linked" linked; ln -s "$T/server/linked" "$C/skills/linked"
 mkdir -p "$C/skills/synced/x" "$C/skills/no-skill-md"; printf -- '---\nname: x\n---\n' > "$C/skills/synced/x/SKILL.md"
+skill "$C/skills/synced/old/pdf" pdf; skill "$C/skills/synced/new/pdf" pdf; skill "$C/skills/synced/new/morning" morning
+touch -t 202601010000 "$C/skills/synced/old/.last-complete-round"; touch "$C/skills/synced/new/.last-complete-round"
 skill "$P/m/a/1.0/skills/alpha" alpha
 skill "$P/m/a/1.0/skills/own" own
 skill "$P/m/b/abc" bravo
@@ -34,6 +36,8 @@ run
 [ "$(readlink "$A/charlie")" = "$P/m/c/2.0/skills/group/charlie" ] || fail "1: plugin.json skills path not linked"
 [ ! -e "$A/arena" ] || fail "1: a CLAUDE_ONLY plugin was linked"
 [ ! -e "$A/x" ] && [ ! -e "$A/no-skill-md" ] || fail "1: synced bundle or a dir without SKILL.md was linked"
+[ "$(readlink "$A/pdf")" = "$C/skills/synced/new/pdf" ] || fail "1: portable synced skill not linked from the newest bucket"
+[ ! -e "$A/morning" ] || fail "1: a Claude-only synced skill was linked"
 [ "$(readlink "$A/orchestration")" = "$T/orca/orchestration" ] || fail "1: another tool's link was replaced"
 [ -d "$A/real-dir" ] && [ ! -L "$A/real-dir" ] || fail "1: a real directory was touched"
 grep -q 'orchestration is not ours' "$T/err" || fail "1: clash with another tool's entry not reported"

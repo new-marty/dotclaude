@@ -137,5 +137,9 @@
     "cowork-plugin-management@synced": false
   },
   "outputStyle": "default",
-  "env": { "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000" }
+  "env": { "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000" },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
 }

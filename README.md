@@ -143,7 +143,9 @@ key is set outright; keys the shared file does not name are left alone, so Orca'
 and a machine's own plugins survive. The script writes only when something changed and
 keeps the previous file as `settings.json.bak-shared`. The shared `env` sets
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to 500000, so sessions compact at 500k tokens instead of
-near the 1M limit. The mac-mini gets the same merge,
+near the 1M limit. The shared `attribution` sets both `commit` and `pr` to empty strings,
+so Claude Code adds no co-author trailer or "Generated with" line; `AGENTS.md` asks the
+same of every other agent. The mac-mini gets the same merge,
 because its morning `dotclaude-sync.sh` calls `sync-pull.sh`.
 
 Claude Code fetches a newly declared marketplace and its enabled plugins in the background
@@ -214,7 +216,9 @@ the plugin cache move to the new version directory on the next pull after an upd
 disabled plugin's links go. The script touches only symlinks that point into `~/.claude`,
 so Orca's skills and anything else placed there stay, and it adds the agy entry when
 `~/.gemini/config` exists. pstack is left out: its 59 manual-only skills lean on Claude
-Code's tools.
+Code's tools. Of the skills claude.ai syncs into `skills/synced/`, only `pdf`, `docx`,
+`xlsx`, `pptx` and `skill-creator` are linked, from the bucket that finished syncing last;
+the rest need Claude's artifacts, browser, computer use, memory or connectors.
 
 agy gets the hooks every machine needs through `agy-plugin/`, an agy plugin.
 `link-agent-skills.py` links it as `~/.gemini/config/plugins/dotclaude`, where agy finds

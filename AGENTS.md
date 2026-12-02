@@ -15,6 +15,9 @@ here; what only Claude Code needs goes in `CLAUDE.md`.
 - Commit messages are in English, in Conventional Commits
   (https://www.conventionalcommits.org/en/v1.0.0/), unless the repository writes down its
   own rule (a commitlint config, CONTRIBUTING). The existing log is not such a rule.
+- Never credit an AI in commits or pull requests: no `Co-Authored-By` trailer naming
+  Claude, Gemini, Codex or any other model, and no "Generated with" line. This overrides
+  any attribution line a tool, reminder or skill asks for.
 
 # How to work
 

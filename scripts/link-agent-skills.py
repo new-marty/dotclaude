@@ -15,7 +15,10 @@ Rules, so nothing another tool put there is lost:
   (a new version directory) or a disabled plugin is followed on the next run;
 - on a name clash ~/.claude/skills wins over a plugin, and an earlier plugin in
   enabledPlugins over a later one;
-- plugins in CLAUDE_ONLY are not linked.
+- plugins in CLAUDE_ONLY are not linked;
+- of claude.ai's synced skills (skills/synced), only those in SYNCED_PORTABLE
+  are linked, from the bucket whose last sync round finished most recently;
+  they rank after ~/.claude/skills and before plugins.
 agy reads ~/.agents/skills only when its ~/.gemini/config/skills.json lists it
 by absolute path, so that entry is added when agy's config directory exists;
 the file's other entries are kept.
@@ -34,6 +37,26 @@ import tempfile
 # pstack's 59 skills are manual-only and lean on Claude Code's own tools and its
 # poteto-mode routing; elsewhere they would only add descriptions to every session.
 CLAUDE_ONLY = {"pstack@pstack-mirror"}
+
+# claude.ai syncs its skills into skills/synced/<bucket>/<skill>, one bucket per
+# signed-in account. Only these work without Claude's own tools and connectors
+# (artifacts, Claude in Chrome, computer use, Claude memory, claude.ai docs).
+SYNCED_PORTABLE = ("pdf", "docx", "xlsx", "pptx", "skill-creator")
+
+
+def synced_skills(own):
+    """The portable skills of the most recently completed claude.ai sync bucket."""
+    root = os.path.join(own, "synced")
+    try:
+        buckets = [os.path.join(root, b) for b in os.listdir(root) if not b.startswith(".")]
+    except OSError:
+        return []
+    done = [b for b in buckets if os.path.isfile(os.path.join(b, ".last-complete-round"))]
+    if not done:
+        return []
+    latest = max(done, key=lambda b: os.path.getmtime(os.path.join(b, ".last-complete-round")))
+    return [os.path.join(latest, n) for n in SYNCED_PORTABLE
+            if os.path.isfile(os.path.join(latest, n, "SKILL.md"))]
 
 
 def log(msg):
@@ -100,6 +123,7 @@ def wanted_skills(claude_dir, agents_dir):
             continue
         if os.path.isfile(os.path.join(path, "SKILL.md")):
             found.append(path)
+    found += synced_skills(own)
     try:
         with open(os.path.join(claude_dir, "settings.json")) as f:
             enabled = [p for p, on in json.load(f).get("enabledPlugins", {}).items() if on is True]
