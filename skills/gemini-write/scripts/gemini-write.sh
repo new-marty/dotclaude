@@ -39,30 +39,14 @@ agy_run() {
   return $rc
 }
 
-# The work Google account is for ~/starup only, the same split Claude Code uses there.
-agy_profile() {
-  [[ $PWD == "$HOME/starup" || $PWD == "$HOME/starup/"* ]] && echo work || echo personal
-}
-
-# agy reads one token from the Keychain, so a profile switch applies to the whole machine.
-# Machines without ~/.gemini/switch-profile.sh have a single account and skip this.
-agy_use_profile() {
-  local switch=$HOME/.gemini/switch-profile.sh
-  [[ -x $switch ]] || return 0
-  "$switch" "$(agy_profile)"
-}
-
 agy_signed_out() {
-  local where="$HOME/starup の外"
-  [[ $(agy_profile) == work ]] && where="$HOME/starup の中"
-  die 4 "agy の $(agy_profile) のアカウントが未ログインです。${where}でターミナルから agy を起動してログインしてください。"
+  die 4 "agy が未ログインです。ターミナルから agy を起動してログインしてください。"
 }
 
 # Exits with 3/4/5 when agy cannot take a request. Spends no quota.
 agy_check() {
   command -v agy >/dev/null ||
     die 5 "agy が入っていません (brew install --cask antigravity-cli)。"
-  agy_use_profile
   local out
   out=$(agy_run --output-format json -p=/quota) || true
   if [[ $(jq -r '.status // empty' <<<"$out" 2>/dev/null) != SUCCESS ]]; then
@@ -100,7 +84,7 @@ agy_write() {
     out=$(cat "$out_file"); rm -rf "$work" "$log" "$out_file"
     if [[ $(jq -r '.status // empty' <<<"$out" 2>/dev/null) == SUCCESS ]]; then
       jq -r '.response' <<<"$out"
-      echo "backend: agy ($model, $(agy_profile))" >&2
+      echo "backend: agy ($model)" >&2
       return
     fi
     grep -qE 'RESOURCE_EXHAUSTED|quota reached' <<<"$out" &&
@@ -172,7 +156,7 @@ setup_openrouter() {
 }
 
 status() {
-  (agy_check 2>&1 && echo "agy: 使える ($(agy_profile), ${agy_models[*]})") || true
+  (agy_check 2>&1 && echo "agy: 使える (${agy_models[*]})") || true
   (or_check 2>&1) || true
 }
 
