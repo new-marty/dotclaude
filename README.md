@@ -191,6 +191,9 @@ The inline marketplaces `pritamux` and `nicobailon` do the same for
 [pritamux/gridlines](https://github.com/pritamux/gridlines) (`skills/gridlines`) and
 [nicobailon/skill-diet](https://github.com/nicobailon/skill-diet) (`skills/skill-diet`,
 leaving out its `skill-model-gap`).
+The inline marketplace `foxn2000` does the same for the two Claude Code skills of
+[foxn2000/grove-deep-research](https://github.com/foxn2000/grove-deep-research)
+(`grove-insight` and `grove-search`), one plugin each, leaving out its Codex and ChatGPT copies.
 
 ## Other agents see the same rules and skills
 

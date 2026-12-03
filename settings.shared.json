@@ -114,6 +114,25 @@
         ]
       },
       "autoUpdate": true
+    },
+    "foxn2000": {
+      "source": {
+        "source": "settings",
+        "name": "foxn2000",
+        "plugins": [
+          {
+            "name": "grove-insight",
+            "description": "foxn2000's grove-insight from grove-deep-research. Deep research run by up to 100 Codex search workers, then Claude writes the report; no hook.",
+            "source": { "source": "git-subdir", "url": "https://github.com/foxn2000/grove-deep-research.git", "path": "claude-code/grove-insight" }
+          },
+          {
+            "name": "grove-search",
+            "description": "foxn2000's grove-search from grove-deep-research. Lighter deep search with Codex or Haiku workers; no hook.",
+            "source": { "source": "git-subdir", "url": "https://github.com/foxn2000/grove-deep-research.git", "path": "claude-code/grove-search" }
+          }
+        ]
+      },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
@@ -133,6 +152,8 @@
     "unslop@heydamir": false,
     "gridlines@pritamux": true,
     "skill-diet@nicobailon": true,
+    "grove-insight@foxn2000": true,
+    "grove-search@foxn2000": true,
     "modern-web-guidance@claude-plugins-official": true,
     "cowork-plugin-management@synced": false
   },
