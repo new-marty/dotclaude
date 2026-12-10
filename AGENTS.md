@@ -30,9 +30,11 @@ here; what only Claude Code needs goes in `CLAUDE.md`.
 - The stated scope limits what you change, not what you investigate.
 - Report what you did from the output of commands you ran; say plainly what you did not
   verify.
-- Keep sessions short. Take one issue per session and hand other pieces to fresh sessions
-  or subagents. Write progress into the issue at each milestone, so a compaction or a new
-  session loses nothing.
+- Keep sessions short: one issue per session, and a separate issue goes to a fresh
+  session. Hand a piece of this issue to a subagent only when it is sizeable and
+  independent, with a narrow brief and a compact result back; do what takes a few tool
+  calls yourself. Write progress into the issue at each milestone, so a compaction or a
+  new session loses nothing.
 - Read narrowly: the part of a file you need, long output through `head`, `grep` or `jq`,
   wide searches through a subagent.
 

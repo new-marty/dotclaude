@@ -43,7 +43,7 @@ loop stops at the cap set on openrouter.ai.
 ### 1. Settle the content
 
 First decide what the reader needs for their purpose (the "Writing for someone outside
-this session" section of `CLAUDE.md`); leave the rest out or link to it, and turn internal
+this session" section of `AGENTS.md`); leave the rest out or link to it, and turn internal
 record numbers into words. Then put every fact, number, condition, and conclusion that remains into bullet
 points or an outline, in the order the reader should meet them. Gemini is told not to add anything, so what is
 missing here stays missing. Save it to a file in the scratchpad directory.

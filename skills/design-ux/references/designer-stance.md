@@ -66,7 +66,7 @@ Example, for "I want an app where our team submits expenses":
 - **Reframe**: Rather than a submission form, a way for month-end closing to have nothing
   missing. Alternative: a receipt inbox the accountant clears.
 - **Draft**: Snap the receipt when paying; the app pre-fills amount and date; anything
-  missing a receipt shows on the approver's list in red with a one-tap nudge.
+  missing a receipt sits at the top of the approver's list with a one-tap nudge.
 - **Not doing**: corporate card integration and multi-currency in the first version; they
   add setup that a ten-person team does not need yet.
 - **Wrong if**: approvers say missing receipts are rare, and the real delay is approval
