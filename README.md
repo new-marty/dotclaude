@@ -223,6 +223,23 @@ Code's tools. Of the skills claude.ai syncs into `skills/synced/`, only `pdf`, `
 `xlsx`, `pptx` and `skill-creator` are linked, from the bucket that finished syncing last;
 the rest need Claude's artifacts, browser, computer use, memory or connectors.
 
+Some upstreams write a separate version of a skill for each agent.
+`foxn2000/grove-deep-research` keeps the Claude Code `grove-insight` and `grove-search` in
+`claude-code/`, the Codex ones in `codex/` and the agy ones in `antigravity/`, and Claude
+Code installs only the `claude-code/` folder. For an enabled plugin whose git-subdir source
+lies under `claude-code/`, the script checks the repository out at the plugin's installed
+commit into `~/.cache/dotclaude/agent-skills/` and looks for those siblings. A skill that
+has them leaves `~/.agents/skills`, because Codex reads that directory and
+`~/.codex/skills` alike and would list both copies. It is linked per tool instead:
+`~/.codex/skills` gets the `codex/` version, `~/.gemini/config/skills` the `antigravity/`
+one, and `~/.pi/agent/skills` the Claude Code one, which is what upstream says pi should
+use. A tool gets a link only when its directory (`~/.codex`, `~/.gemini/config`,
+`~/.pi/agent`) exists. A tool with no version of its own gets the Claude Code one. A plugin
+update brings a new commit and a new checkout on the next pull. A checkout that no link
+uses any more is deleted after seven days, so a research run that started from it can
+finish. If the checkout fails, because the machine is offline or has no git, the skill
+stays in `~/.agents/skills` and the next run tries again.
+
 agy gets the hooks every machine needs through `agy-plugin/`, an agy plugin.
 `link-agent-skills.py` links it as `~/.gemini/config/plugins/dotclaude`, where agy finds
 plugins on its own, so the `hooks.json` that Orca writes in `~/.gemini/config` is never
