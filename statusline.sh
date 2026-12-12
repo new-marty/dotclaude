@@ -163,6 +163,10 @@ if [ -d "$SYNC_DIR/.git" ]; then
         if [ -f "$SYNC_DIR/.git/claude-sync-diverged" ]; then
             CLAUDE_SYNC=" ${sep} ${BOLD}${C_RED}⚠ .claude DIVERGED${R}"
         fi
+        # ...and this one when its commit failed; the reason is in the file.
+        if [ -f "$SYNC_DIR/.git/claude-sync-commit-failed" ]; then
+            CLAUDE_SYNC=" ${sep} ${BOLD}${C_RED}⚠ .claude COMMIT FAILED${R}"
+        fi
     fi
 fi
 

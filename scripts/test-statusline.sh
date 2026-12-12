@@ -56,3 +56,10 @@ case "$(line1)" in *ultracode*) ;; *) fail "4: setting not used" ;; esac
 stdout "Ultracode off. Effort stays high."
 case "$(line1)" in *ultracode*) fail "4: off did not override the setting" ;; esac
 echo "ok 4: the ultracode setting is the starting state"
+
+# sync-push.sh's commit-failed marker turns the sync field red; without it the field is empty.
+rm -f "$T/sync/settings.json"; git init -q "$T/sync"
+case "$(line1)" in *".claude"*) fail "5: sync field shown with no marker: $(line1)" ;; esac
+echo "error: failed to write commit object" > "$T/sync/.git/claude-sync-commit-failed"
+case "$(line1)" in *"⚠ .claude COMMIT FAILED"*) ;; *) fail "5: commit failure not shown: $(line1)" ;; esac
+echo "ok 5: a failed session-end commit shows in the statusline"

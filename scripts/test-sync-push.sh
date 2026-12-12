@@ -82,3 +82,34 @@ done < "$ROOT/.gitignore"
 [ "$n" -eq 10 ] || fail "device block: only $n entries read"
 g "$ROOT" check-ignore -q -- skills/z-a/rules/x.md && fail "skills/z-a/rules/x.md must stay trackable"
 echo "ok 4: $n device-block paths ignored and untracked; skills/*/rules/ stays trackable"
+
+# Case 5: a failing commit (a signing key that does not exist) leaves the edit
+# staged, writes git's reason to a marker, pushes nothing and exits 2; sync-pull.sh
+# shows the reason; the next successful run commits, pushes and removes the marker.
+g "$T/b" rebase --abort 2>/dev/null || true
+g "$T/b" fetch -q origin; g "$T/b" reset -q --hard origin/main; rm -f "$T/b/.git/claude-sync-diverged"
+echo b5 > "$T/b/b5.txt"
+g "$T/b" config commit.gpgsign true
+g "$T/b" config gpg.format ssh
+g "$T/b" config user.signingkey "$T/no-such-key"
+before=$(g "$T/remote.git" rev-parse main); head=$(g "$T/b" rev-parse HEAD)
+rc=0; CLAUDE_SYNC_DIR="$T/b" "$SCRIPT" 2>"$T/err" || rc=$?
+MARK5="$T/b/.git/claude-sync-commit-failed"
+[ "$rc" = 2 ] || fail "case 5 exit $rc, want 2"
+[ "$(g "$T/b" rev-parse HEAD)" = "$head" ] || fail "a commit was made"
+[ "$(g "$T/remote.git" rev-parse main)" = "$before" ] || fail "remote moved"
+[ "$(g "$T/b" diff --cached --name-only)" = b5.txt ] || fail "edit not left staged"
+[ -s "$MARK5" ] || fail "no commit-failed marker"
+grep -q "failed to write commit object" "$MARK5" || fail "marker lacks git's reason: $(cat "$MARK5")"
+grep -q "commit failed" "$T/err" || fail "no stderr message"
+[ ! -e "$T/b/.git/claude-sync-diverged" ] || fail "commit failure reported as divergence"
+out=$(CLAUDE_SYNC_DIR="$T/b" "$(dirname "$SCRIPT")/sync-pull.sh" 2>/dev/null)
+case "$out" in *"commit of ~/.claude failed"*"failed to write commit object"*) ;; *) fail "sync-pull.sh did not show the reason: $out" ;; esac
+g "$T/b" config --unset commit.gpgsign
+rc=0; CLAUDE_SYNC_DIR="$T/b" "$SCRIPT" 2>"$T/err" || rc=$?
+[ "$rc" = 0 ] || fail "case 5 recovery exit $rc"
+[ "$(g "$T/remote.git" show main:b5.txt)" = b5 ] || fail "b5.txt not pushed after recovery"
+[ ! -e "$MARK5" ] || fail "marker left after a successful commit"
+out=$(CLAUDE_SYNC_DIR="$T/b" "$(dirname "$SCRIPT")/sync-pull.sh" 2>/dev/null)
+case "$out" in *"commit of ~/.claude failed"*) fail "sync-pull.sh still reports the failure" ;; esac
+echo "ok 5: failed commit -> staged, marker with reason, exit 2, shown at pull; cleared on recovery"

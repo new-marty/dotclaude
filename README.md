@@ -323,6 +323,11 @@ the remote moved ahead. `⚠ .claude CONFLICT` means the last pull stopped on a 
 rebase onto them without a conflict (or was rejected anyway); the rebase was aborted, the
 commits are still local, and the marker `.git/claude-sync-diverged` stays until a push lands.
 `sync-push.sh` also exits 2 then, which is how a SessionEnd hook gets its stderr shown.
+`⚠ .claude COMMIT FAILED` means the session-end commit itself failed (for example, commit
+signing got no answer from 1Password): the edits are still staged, nothing was pushed, and
+git's message is in `.git/claude-sync-commit-failed`. `sync-pull.sh` repeats that message
+at the next session start. The next session end retries the commit and removes the marker
+once it succeeds.
 
 ## On a writer, a conflict stops both hooks until you resolve it by hand
 

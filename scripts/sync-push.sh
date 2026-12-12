@@ -39,12 +39,27 @@ fi
 
 git -C "$DIR" add -A
 
+# A commit can fail, for example when commit signing waits on a 1Password that
+# does not answer. The edits then stay staged and reach no other machine, so the
+# reason goes into a marker that the statusline and the next sync-pull.sh show.
+# Every later run retries the commit; the marker goes once nothing is left staged.
+COMMIT_MARK="$DIR/.git/claude-sync-commit-failed"
 if ! git -C "$DIR" diff --cached --quiet; then
     files=$(git -C "$DIR" diff --cached --name-only | sed 's/^/  /')
-    git -C "$DIR" commit -q -m "Sync Claude Code configuration from $(hostname -s)
+    if ! out=$(git -C "$DIR" commit -q -m "Sync Claude Code configuration from $(hostname -s)
 
-$files"
+$files" 2>&1); then
+        [ -n "$out" ] || out="git commit exited non-zero without output"
+        printf '%s\n' "$out" > "$COMMIT_MARK"
+        echo "$out" >&2
+        echo "[claude-sync] commit failed (see above); the edits stay staged and are retried at the next session end." >&2
+        # Stop here: git refuses to rebase with a staged index, and the fetch and
+        # rebase below would then report a divergence that is not there. Exit 2 for
+        # the same reason as diverged() below. Earlier commits wait for the next run.
+        exit 2
+    fi
 fi
+rm -f "$COMMIT_MARK"
 
 # The marker tells the statusline that the last push did not land for a reason
 # only a human can fix. A successful push removes it.

@@ -30,6 +30,15 @@ apply_shared() {
     fi
 }
 
+# sync-push.sh leaves this marker when its commit failed at the end of an earlier
+# session; those edits are still uncommitted and have reached no other machine.
+# SessionStart adds a hook's stdout to the session, so the reason goes there.
+if [ -s "$DIR/.git/claude-sync-commit-failed" ]; then
+    echo "[claude-sync] The last session-end commit of ~/.claude failed, so its edits are still uncommitted and were not pushed. git said:"
+    sed 's/^/[claude-sync]   /' "$DIR/.git/claude-sync-commit-failed"
+    echo "[claude-sync] Fix the cause; the next session end retries the commit. Inspect with: git -C ~/.claude status"
+fi
+
 # A rebase already in progress means an earlier sync stopped on a conflict.
 # Touching the repository again would only bury it.
 if [ -n "$(git -C "$DIR" ls-files --unmerged 2>/dev/null | head -1)" ] \
